@@ -36,6 +36,7 @@ export default async function Home() {
         ? db.booking.findMany({
             where: {
               userId: (session.user as any).id,
+              status: { in: ["PENDENTE", "CONFIRMADO"] },
               date: {
                 gte: new Date(),
               },

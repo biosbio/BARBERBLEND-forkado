@@ -1,6 +1,6 @@
 "use client";
 
-import { Barbershop, Booking, Service } from "@prisma/client";
+import { Barbershop, Service } from "@prisma/client";
 import { signIn, useSession } from "next-auth/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -47,7 +47,7 @@ const ServiceItem = ({
   const [hour, setHour] = useState<string | undefined>();
   const [submitIsLoading, setSubmitIsLoading] = useState(false);
   const [sheetIsOpen, setSheetIsOpen] = useState(false);
-  const [dayBookings, setDAyBookings] = useState<Booking[]>([]);
+  const [dayBookings, setDAyBookings] = useState<{ id: string; date: Date; endsAt: Date | null }[]>([]);
 
   useEffect(() => {
     if (!date) {
@@ -95,14 +95,13 @@ const ServiceItem = ({
         serviceId: service.id,
         barbershopId: barbershop.id,
         date: newDate,
-        userId: (data.user as any).id,
       });
 
       setSheetIsOpen(false);
       setHour(undefined);
       setDate(undefined);
 
-      toast("Reserva realizada com sucesso!", {
+      toast("Reserva pendente de confirmação!", {
         description: format(newDate, "'Para' dd 'de' MMMM 'as' HH':'mm'.'", {
           locale: ptBR,
         }),
@@ -113,7 +112,7 @@ const ServiceItem = ({
         },
       });
     } catch (error) {
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : "Não foi possível reservar.");
     } finally {
       setSubmitIsLoading(false);
     }
@@ -128,11 +127,12 @@ const ServiceItem = ({
       const timeHour = Number(time.split(":")[0]);
       const timeMinutes = Number(time.split(":")[1]);
 
+      const slotStart = setMinutes(setHours(date, timeHour), timeMinutes).getTime();
+      const slotEnd = slotStart + service.durationMinutes * 60_000;
       const booking = dayBookings.find((booking) => {
-        const bookingHour = booking.date.getHours();
-        const bookingMinutes = booking.date.getMinutes();
-
-        return bookingHour === timeHour && bookingMinutes === timeMinutes;
+        const start = new Date(booking.date).getTime();
+        const end = booking.endsAt ? new Date(booking.endsAt).getTime() : start + 30 * 60_000;
+        return start < slotEnd && end > slotStart;
       });
 
       if (!booking) {
@@ -141,7 +141,7 @@ const ServiceItem = ({
 
       return false;
     });
-  }, [date, dayBookings]);
+  }, [date, dayBookings, service.durationMinutes]);
 
   return (
     <>
@@ -168,7 +168,7 @@ const ServiceItem = ({
                   {Intl.NumberFormat("pt-BR", {
                     style: "currency",
                     currency: "BRL",
-                  }).format(Number(service.price))}
+                  }).format(Number(service.price))} · {service.durationMinutes} min
                 </p>
 
                 <Sheet open={sheetIsOpen} onOpenChange={setSheetIsOpen}>

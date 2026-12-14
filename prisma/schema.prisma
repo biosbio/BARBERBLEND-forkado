@@ -34,9 +34,10 @@ model Barbershop {
 }
 
 model Service {
-  id           String     @id @default(uuid())
-  name         String
-  price        Decimal    @db.Decimal(10, 2)
+  id              String     @id @default(uuid())
+  name            String
+  price           Decimal    @db.Decimal(10, 2)
+  durationMinutes Int        @default(30)
   barbershopId String
   barbershop   Barbershop @relation(fields: [barbershopId], references: [id])
   description  String
@@ -44,8 +45,17 @@ model Service {
   bookings     Booking[]
 }
 
+enum BookingStatus {
+  PENDENTE
+  CONFIRMADO
+  REALIZADO
+  CANCELADO
+}
+
 model Booking {
-  id           String     @id @default(uuid())
+  id           String        @id @default(uuid())
+  status       BookingStatus @default(PENDENTE)
+  endsAt       DateTime?
   userId       String
   user         User       @relation(fields: [userId], references: [id])
   serviceId    String
@@ -53,6 +63,11 @@ model Booking {
   barbershopId String
   barbershop   Barbershop @relation(fields: [barbershopId], references: [id])
   date         DateTime
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([barbershopId, date])
+  @@index([userId, date])
 }
 
 model Account {

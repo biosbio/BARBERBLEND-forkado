@@ -1,150 +1,82 @@
-# ✂ BARBERBLEND
+# BarberBlend — marketplace de barbearias
 
-<a name="readme-top"></a>
+Plataforma web de agendamento em várias barbearias: o cliente procura
+barbearias, vê serviços com preço e duração, reserva horário (estado
+**pendente** até confirmação) e acompanha/cancela as suas reservas. O
+administrador gere barbearias, serviços e estados dos agendamentos em
+`/admin`, sem mexer no banco de dados.
 
-<div align="center"><br>
-  
- ***[BARBERBLEND](https://barberblend.vercel.app/)*** é uma plataforma de agendamento online que simplifica o processo de reserva de 
- horários em diversas barbearias. Com BarberBlend, você pode agendar serviços especializados com praticidade e rapidez, tudo no conforto da sua casa.  
- Neste projeto, implementei uma funcionalidade de agendamento e cancelamento intuitiva e sincronizada, permitindo aos usuários marcar e desmarcar serviços de forma fácil e eficiente.
-</div>
+> Produto distinto de apps de barbearia única: aqui várias barbearias
+> coexistem na mesma plataforma.
 
-## 🎬 Vídeo do Projeto  
+## Funcionalidades
 
-https://github.com/Israelkilday/barbershop/assets/101229204/6e473802-9031-43e1-b867-68eb06ee5dde
+- Busca e listagem de barbearias, página de cada barbearia com serviços
+- Login com Google (NextAuth)
+- Reserva com duração do serviço e verificação de conflito de horário
+  no servidor (transação com lock por barbearia)
+- Estados do agendamento: `PENDENTE → CONFIRMADO → REALIZADO / CANCELADO`
+- Cancelamento só pelo dono da reserva; o registo fica no histórico
+- Área `/admin` (só e-mails em `ADMIN_EMAILS`): CRUD de barbearias e
+  serviços (com duração), mudança de estado dos agendamentos
+- Headers de segurança, validação zod no servidor e rate limit básico
+  nas ações sensíveis
 
-## Fluxograma de Login
+## Stack
 
-![Diagrama barberblend drawio](https://github.com/user-attachments/assets/3e887d52-71b9-4b04-95fd-be8a1bd3f19d)
+Next.js 14 · React 18 · TypeScript · Tailwind/shadcn · NextAuth 4 ·
+Prisma 5 · PostgreSQL
 
-## Fluxograma de Reserva
+## Instalação local
 
-![fluxograma booking barberblend drawio](https://github.com/user-attachments/assets/574e46c0-8bf5-4b8a-952a-9936f645eedf)
+```bash
+cp .env.example .env   # preencha os seus valores
+npm install
+npx prisma migrate deploy
+npm run dev
+```
 
-## Diagrama Entidade-Relacionamento do Esquema Prisma:
+Seed de demonstração (opcional, sem segredos): `npx prisma db seed`
 
-![Untitled diagram-2024-06-19-220414](https://github.com/Israelkilday/BARBERBLEND/assets/101229204/a712c2e5-0d8c-4ede-95e9-03a2edc28131)
+## Variáveis de ambiente
 
-## ⚙️ Pré-requisitos
+| Variável | Descrição |
+|---|---|
+| `DATABASE_URL` | PostgreSQL (ex.: Supabase/Neon) |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | OAuth do Google (projeto próprio) |
+| `NEXTAUTH_SECRET` | Segredo da sessão (`openssl rand -base64 32`) |
+| `NEXTAUTH_URL` | URL pública da app |
+| `ADMIN_EMAILS` | E-mails admin, separados por vírgula |
 
- - ***Next.js*** (v14.0.0 ou superior)
- - ***Node.js*** (v14.0.0 ou superior)
- - ***npm*** (v6.0.0 ou superior)
+**Virar admin:** ponha o seu e-mail Google em `ADMIN_EMAILS`, faça login
+e abra `/admin`.
 
-## 🚀 Funcionalidades:
+## Deploy (Vercel + PostgreSQL)
 
-- [x] ***Interface de usuário, navegação e design***
-- Através da combinação de `Next.js` + `Tailwind` + `ShadCN/UI` foi criado uma interface moderna, atraente, intuitiva e totalmente responsiva.
-- [x] ***Barra de pesquisa***
-- Foi implementado uma funcionalidade de busca utilizando o `react-hook-form` para gerenciar o formulário e o `zod` para validação dos dados inseridos.
-- [x] ***Carrosséis Interativos***
-- Possui carrosséis que exibem as barbearias, agendamentos, seções de destaques e de barbeiros.
-- [x] ***Seleção de Data e Hora com sincronização de horário e localização***
-- Os usuários podem escolher a data e o horário desejados para agendar um serviço, com opções dinâmicas e atualizadas em tempo real.
-- [x] ***Visualização de Disponibilidade***
-- Exibi a disponibilidade de horários de forma clara e organizada, ajudando os usuários a encontrar o melhor momento para o agendamento.
-- [x] ***Confirmação Instantânea***
-- Após a confirmação do agendamento, os usuários recebem uma confirmação imediata e podem visualizar os detalhes do serviço agendado.
-- [x] ***Cancelamento Simples***
-- Caso seja necessário, os usuários podem cancelar o agendamento de forma simples e rápida, mantendo a sincronização de horários atualizada.
-- [x] ***Sistema de autenticação com o `NextAuth` integrado ao `Google`***
-- Integração simplificada de login utilizando serviço de autenticação `OAuth` do Google.
-- [x] ***Armazenamento de dados***
-- Integração simplificada com o Banco de Dados `PostgreSQL` atravéz do `Prisma ORM` e `Supabase`.
+1. Crie a base PostgreSQL (Supabase/Neon) e copie a `DATABASE_URL`.
+2. Importe o repositório na Vercel e defina as variáveis acima.
+3. No Google Cloud, crie credenciais OAuth próprias com redirect
+   `https://<dominio>/api/auth/callback/google`.
+4. Corra `npx prisma migrate deploy` contra a base de produção.
+5. Defina `ADMIN_EMAILS` e confirme o acesso a `/admin`.
 
-  ## 🛠️ Tecnologias Utilizadas
+## ⚠️ Segurança — ação obrigatória do dono
 
- - ***Next.14:*** <br>
-   Framework React para desenvolvimento de aplicações web do lado do cliente e do servidor.
- - ***NextAuth.js:*** <br>
-   Biblioteca para autenticação em aplicações Next.js, suportando vários provedores de autenticação.
- - ***Next Navigation:*** <br>
-   Técnicas e métodos de navegação utilizados em aplicações Next.js.
- - ***Typescript:*** <br>
-   Linguagem de programação que adiciona tipagem estática ao JavaScript.
- - ***TS-node:*** <br>
-   Execução de arquivos TypeScript diretamente no Node.js sem necessidade de compilação.
- - ***Zod:*** <br>
-   Biblioteca para validação de esquemas (schemas) em aplicações TypeScript.
- - ***React.js:*** <br>
-   Biblioteca JavaScript para construção de interfaces de usuário (UI) interativas.
- - ***React Hook Form:*** <br>
-   Biblioteca para gerenciamento de formulários em aplicações React.
- - ***React Icons:*** <br>
-   Biblioteca de ícones para uso em aplicações React.
- - ***JSX*** <br>
-   Extensão de sintaxe que permite escrever código JavaScript com marcação HTML, amplamente utilizado no desenvolvimento de componentes e         interfaces de usuário em aplicações React.
- - ***TailwindCSS:*** <br>
-   Framework CSS para construção de interfaces de usuário com base em classes utilitárias.
- - ***Shadcn/ui:*** <br>
-   Componentes de interface para aplicações React, baseados no TailwindCSS.
- - ***Prisma ORM:*** <br>
-   ORM (Object-Relational Mapping) para banco de dados, utilizado para modelagem e interação com o banco de dados.
- - ***Supabase:*** <br>
-   Plataforma de banco de dados e autenticação para aplicações web e mobile.
- - ***PostgresSQL:*** <br>
-   Banco de dados relacional open source utilizado no projeto.   
- - ***Date-fns:*** <br>
-   Biblioteca JavaScript para manipulação de datas de forma fácil e eficiente.
- - ***Lucide-react:*** <br>
-   Biblioteca de ícones SVG para uso em aplicações React.
- - ***Vercel:*** <br>
-   Plataforma de hospedagem para implantação de aplicações web.
- - ***Vscode:*** <br>
-   Editor de código fonte utilizado para desenvolvimento do projeto.
- - ***Git:*** <br>
-   Sistema de controle de versão utilizado para gerenciar o código fonte do projeto.
+Versões antigas deste repositório tinham um `.env` versionado. Ele foi
+removido da árvore e o `.gitignore` passou a ignorar `.env*` (exceto
+`.env.example`), **mas os valores antigos continuam no histórico do
+Git**. Antes de vender/entregar:
 
-   
- ## 💻 Como Rodar o Projeto
+- [ ] Rotacionar `DATABASE_URL` (senha da base), `GOOGLE_CLIENT_SECRET`
+      e o segredo NextAuth que estiveram nesse `.env`
+- [ ] Criar credenciais OAuth e base de dados próprias do cliente
+- [ ] Nunca versionar `.env` real; usar só `.env.example`
+- [ ] Confirmar `ADMIN_EMAILS` apenas com e-mails do cliente/dono
+- [ ] Testar fluxo completo: login → reserva → admin confirma → cliente vê
+- [ ] Domínio próprio + HTTPS (Vercel faz automático)
 
- 1. Clone o repositório: `git clone https://github.com/Israelkilday/barbershop`
- 2. Instale as dependências: `npm install`
- 3. Configure o ***Supabase***: Adicione suas credenciais.
- 4. Inicie o servidor de desenvolvimento: `npm run dev`
- 5. Abra o navegador e acesse `http://localhost:3000`
-    
- 
-## 📁 Estrutura de Diretórios
+## Licença
 
- - `/app`: Código-fonte da aplicação.
- - `/public`: Arquivos públicos.
-
-## 🤝Contribuição
-
-Se você deseja contribuir com este projeto, siga estas etapas:
-
-1. Fork o repositório.
-
-2. Crie uma branch para sua contribuição:
-
-    ```shell
-    git checkout -b minha-contribuicao
-
-3. Faça suas alterações e commit:
-
-    ```shell
-    git commit -m 'Minha contribuição'
-
-4. Envie sua branch:
-
-   ```shell
-    git push origin minha-contribuicao
-
-5. Abra uma solicitação pull.
-
-## 🔗 Link do Projeto
-
-https://barberblend.vercel.app/
-
-## 🧠 Autor
-
-israel.kilday@yahoo.com.br
-
-[![linkedin](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/israel-kilday-machado-de-souza-801482230) <a href="mailto:israelkilday27@gmail.com">
-    <img src="https://img.shields.io/badge/Gmail-333333?style=for-the-badge&logo=gmail&logoColor=red" />
-</a>
-
- ### Obrigado por visitar meu projeto! 👋 
-  
- <p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
+MIT — Copyright (c) 2024 Israel Kilday (autor original). Uso,
+modificação e venda permitidos mantendo o aviso de copyright e a
+licença (ver `LICENSE`).

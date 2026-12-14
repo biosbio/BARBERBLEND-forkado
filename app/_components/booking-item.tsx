@@ -46,7 +46,8 @@ interface BookingItemProps {
 const BookingItem = ({ booking }: BookingItemProps) => {
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
 
-  const isBookingConfirmed = isFuture(booking.date);
+  const statusLabel = { PENDENTE: "Pendente", CONFIRMADO: "Confirmado", REALIZADO: "Realizado", CANCELADO: "Cancelado" }[booking.status];
+  const canCancel = (booking.status === "PENDENTE" || booking.status === "CONFIRMADO") && isFuture(booking.date);
 
   const handleCancelClick = async () => {
     setIsDeleteLoading(true);
@@ -69,10 +70,10 @@ const BookingItem = ({ booking }: BookingItemProps) => {
           <CardContent className="flex w-full px-0 py-0">
             <div className="flex flex-[3] flex-col gap-2 py-5 pl-5">
               <Badge
-                variant={isBookingConfirmed ? "default" : "secondary"}
+                variant={booking.status === "CANCELADO" ? "destructive" : booking.status === "REALIZADO" ? "secondary" : "default"}
                 className="w-fit font-bold md:text-sm"
               >
-                {isBookingConfirmed ? "Confirmado" : "Finalizado"}
+                {statusLabel}
               </Badge>
 
               <h2 className="font-bold md:text-base">{booking.Service.name}</h2>
@@ -146,10 +147,10 @@ const BookingItem = ({ booking }: BookingItemProps) => {
           </div>
 
           <Badge
-            variant={isBookingConfirmed ? "default" : "secondary"}
+            variant={booking.status === "CANCELADO" ? "destructive" : booking.status === "REALIZADO" ? "secondary" : "default"}
             className="mb-3 mt-6 w-fit font-bold lg:text-base"
           >
-            {isBookingConfirmed ? "Confirmado" : "Finalizado"}
+            {statusLabel}
           </Badge>
 
           <BookingInfo booking={booking} />
@@ -164,7 +165,7 @@ const BookingItem = ({ booking }: BookingItemProps) => {
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button
-                  disabled={!isBookingConfirmed || isDeleteLoading}
+                  disabled={!canCancel || isDeleteLoading}
                   className="w-full lg:text-base"
                   variant="destructive"
                 >

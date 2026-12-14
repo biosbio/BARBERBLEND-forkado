@@ -17,10 +17,12 @@ const BookingsPage = async () => {
         db.booking.findMany({
             where: {
                 userId: (session.user as any).id,
+                status: { in: ["PENDENTE", "CONFIRMADO"] },
                 date: {
                     gte: new Date(),
                 },
             },
+            orderBy: { date: "asc" },
             include: {
                 Service: true,
                 barbershop: true,
@@ -30,10 +32,12 @@ const BookingsPage = async () => {
         db.booking.findMany({
             where: {
                 userId: (session.user as any).id,
-                date: {
-                    lt: new Date(),
-                },
+                OR: [
+                    { status: { in: ["REALIZADO", "CANCELADO"] } },
+                    { date: { lt: new Date() } },
+                ],
             },
+            orderBy: { date: "desc" },
             include: {
                 Service: true,
                 barbershop: true,
@@ -50,7 +54,7 @@ const BookingsPage = async () => {
                     {confirmedBookings.length > 0 && (
                         <>
                             <h2 className="text-gray-400 uppercase font-bold text-sm lg:text-lg mt-6 mb-3">
-                                Confirmados
+                                Próximos (pendentes/confirmados)
                             </h2>
 
 
@@ -74,7 +78,7 @@ const BookingsPage = async () => {
                     {finishedBookings.length > 0 && (
                         <>
                             <h2 className="text-gray-400 uppercase font-bold text-sm mt-6 mb-3 lg:text-lg">
-                                Finalizados
+                                Histórico (realizados/cancelados)
                             </h2>
                             <div className="flex flex-col gap-3 lg:grid grid-cols-2">
                                 {finishedBookings.map((booking) => (

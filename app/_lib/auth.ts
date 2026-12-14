@@ -1,28 +1,32 @@
 import { db } from "@/app/_lib/prisma";
 import { PrismaAdapter } from "@auth/prisma-adapter";
-import { AuthOptions } from "next-auth"
+import { AuthOptions } from "next-auth";
 import { Adapter } from "next-auth/adapters";
-import GoogleProvider from "next-auth/providers/google"
+import GoogleProvider from "next-auth/providers/google";
+
+function isAdminEmail(email?: string | null) {
+  return !!email && (process.env.ADMIN_EMAILS ?? "")
+    .split(",").map((e) => e.trim().toLowerCase()).filter(Boolean)
+    .includes(email.toLowerCase());
+}
 
 export const authOptions: AuthOptions = {
   adapter: PrismaAdapter(db) as Adapter,
   providers: [
     GoogleProvider({
-        clientId: process.env.GOOGLE_CLIENT_ID as string,
-        clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
     }),
   ],
   callbacks: {
-    async session({session, user}) {
-      session.user = {...session.user, id: user.id} as {
-        id: string;
-        name: string;
-        email: string;
-      };
-
+    async session({ session, user }) {
+      session.user = {
+        ...session.user,
+        id: user.id,
+        isAdmin: isAdminEmail(session.user?.email),
+      } as { id: string; name: string; email: string; isAdmin: boolean };
       return session;
     },
   },
-  secret: process.env.NEXT_AUTH_SECRET,
+  secret: process.env.NEXTAUTH_SECRET ?? process.env.NEXT_AUTH_SECRET,
 };
-
